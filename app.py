@@ -86,12 +86,30 @@ def process_documents(
         SessionState.set_processing_status("idle")
         return
 
-    with st.spinner("Creating embeddings..."):
-        embeddings = services["embedding"].embed_texts(all_chunks)
+    progress_bar = st.progress(0, text="Creating embeddings…")
+
+    def _update_progress(current: int, total: int) -> None:
+        pct = current / total
+        progress_bar.progress(pct, text=f"Embedding chunk {current}/{total}…")
+
+    try:
+        embeddings = services["embedding"].embed_texts(
+            all_chunks, progress_callback=_update_progress
+        )
+    except RuntimeError as exc:
+        progress_bar.empty()
+        st.error(f"Embedding failed: {exc}")
+        logger.exception("embed_texts error")
+        SessionState.set_processing_status("idle")
+        return
+
+    progress_bar.progress(1.0, text="Building index…")
 
     store = VectorStore(config)
     store.build(embeddings, all_chunks)
     store.save()
+
+    progress_bar.empty()
 
     SessionState.set_vector_store(store)
     SessionState.set_chunks(all_chunks)

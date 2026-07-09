@@ -32,35 +32,45 @@ class AppConfig:
     log_level: str = "INFO"
 
     @classmethod
-    def from_env(cls, env_path: Optional[Path] = None) -> AppConfig:
-        """Load configuration from environment variables."""
-        if env_path:
+    def from_env(cls, env_path: Optional[Path] = None) -> "AppConfig":
+        """Load configuration from environment variables or Streamlit secrets."""
+        if env_path and env_path.exists():
             load_dotenv(env_path)
         else:
             load_dotenv(Path(__file__).parent / ".env")
 
-        api_key = os.getenv("GOOGLE_API_KEY", "")
+        # Try st.secrets first (Streamlit Cloud), then fall back to os.environ
+        def _get(key: str, default: str = "") -> str:
+            try:
+                import streamlit as st  # noqa: PLC0415
+                val = st.secrets.get(key, "")
+                if val:
+                    return str(val)
+            except Exception:
+                pass
+            return os.getenv(key, default)
+
+        api_key = _get("GOOGLE_API_KEY")
         if not api_key:
             raise ValueError(
-                "GOOGLE_API_KEY not set. Create a .env file with your API key."
+                "GOOGLE_API_KEY not set. "
+                "Add it to .env (local) or Streamlit Cloud secrets (deployed)."
             )
 
         return cls(
             google_api_key=api_key,
-            gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
-            embedding_model=os.getenv(
-                "EMBEDDING_MODEL", "models/gemini-embedding-001"
-            ),
-            embedding_dimension=int(os.getenv("EMBEDDING_DIMENSION", "768")),
-            chunk_size=int(os.getenv("CHUNK_SIZE", "800")),
-            chunk_overlap=int(os.getenv("CHUNK_OVERLAP", "100")),
-            retrieval_top_k=int(os.getenv("RETRIEVAL_TOP_K", "5")),
-            rerank_top_k=int(os.getenv("RERANK_TOP_K", "3")),
-            max_upload_size_mb=int(os.getenv("MAX_UPLOAD_SIZE_MB", "50")),
-            max_pages_per_pdf=int(os.getenv("MAX_PAGES_PER_PDF", "500")),
-            session_ttl_hours=int(os.getenv("SESSION_TTL_HOURS", "24")),
-            vector_store_path=Path(os.getenv("VECTOR_STORE_PATH", "data/vectors")),
-            log_level=os.getenv("LOG_LEVEL", "INFO"),
+            gemini_model=_get("GEMINI_MODEL", "gemini-2.5-flash"),
+            embedding_model=_get("EMBEDDING_MODEL", "models/gemini-embedding-001"),
+            embedding_dimension=int(_get("EMBEDDING_DIMENSION", "768")),
+            chunk_size=int(_get("CHUNK_SIZE", "800")),
+            chunk_overlap=int(_get("CHUNK_OVERLAP", "100")),
+            retrieval_top_k=int(_get("RETRIEVAL_TOP_K", "5")),
+            rerank_top_k=int(_get("RERANK_TOP_K", "3")),
+            max_upload_size_mb=int(_get("MAX_UPLOAD_SIZE_MB", "50")),
+            max_pages_per_pdf=int(_get("MAX_PAGES_PER_PDF", "500")),
+            session_ttl_hours=int(_get("SESSION_TTL_HOURS", "24")),
+            vector_store_path=Path(_get("VECTOR_STORE_PATH", "data/vectors")),
+            log_level=_get("LOG_LEVEL", "INFO"),
         )
 
     def validate(self) -> list[str]:
