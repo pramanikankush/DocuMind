@@ -86,30 +86,38 @@ def process_documents(
         SessionState.set_processing_status("idle")
         return
 
-    progress_bar = st.progress(0, text="Creating embeddings…")
+    progress_bar = st.progress(0)
+    status_text = st.empty()
+    status_text.text("Creating embeddings…")
 
     def _update_progress(current: int, total: int) -> None:
-        pct = current / total
-        progress_bar.progress(pct, text=f"Embedding chunk {current}/{total}…")
+        try:
+            pct = int((current / total) * 100)
+            progress_bar.progress(pct)
+            status_text.text(f"Embedding {current}/{total} chunks…")
+        except Exception:
+            pass  # never let UI updates crash the pipeline
 
     try:
         embeddings = services["embedding"].embed_texts(
             all_chunks, progress_callback=_update_progress
         )
-    except RuntimeError as exc:
+    except Exception as exc:
         progress_bar.empty()
+        status_text.empty()
         st.error(f"Embedding failed: {exc}")
         logger.exception("embed_texts error")
         SessionState.set_processing_status("idle")
         return
 
-    progress_bar.progress(1.0, text="Building index…")
+    status_text.text("Building index…")
 
     store = VectorStore(config)
     store.build(embeddings, all_chunks)
     store.save()
 
     progress_bar.empty()
+    status_text.empty()
 
     SessionState.set_vector_store(store)
     SessionState.set_chunks(all_chunks)

@@ -17,7 +17,7 @@ class AppConfig:
     google_api_key: str
     gemini_model: str = "gemini-2.5-flash"
     embedding_model: str = "models/gemini-embedding-001"
-    embedding_dimension: int = 768
+    embedding_dimension: int = 3072
 
     chunk_size: int = 800
     chunk_overlap: int = 100
@@ -61,7 +61,7 @@ class AppConfig:
             google_api_key=api_key,
             gemini_model=_get("GEMINI_MODEL", "gemini-2.5-flash"),
             embedding_model=_get("EMBEDDING_MODEL", "models/gemini-embedding-001"),
-            embedding_dimension=int(_get("EMBEDDING_DIMENSION", "768")),
+            embedding_dimension=int(_get("EMBEDDING_DIMENSION", "3072")),
             chunk_size=int(_get("CHUNK_SIZE", "800")),
             chunk_overlap=int(_get("CHUNK_OVERLAP", "100")),
             retrieval_top_k=int(_get("RETRIEVAL_TOP_K", "5")),
