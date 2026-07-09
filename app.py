@@ -44,7 +44,7 @@ def load_config() -> AppConfig:
 
 
 @st.cache_resource
-def init_services(_config: AppConfig) -> dict:
+def init_app_services(_config: AppConfig) -> dict:
     """Initialize and cache all services."""
     return {
         "document": DocumentService(_config),
@@ -295,7 +295,7 @@ def main() -> None:
         st.info("Create a `.env` file based on `.env.example` with your API key.")
         return
 
-    services = init_services(config)
+    services = init_app_services(config)
 
     render_header()
     render_sidebar(config, services)
