@@ -13,10 +13,9 @@ from config import AppConfig
 logger = logging.getLogger(__name__)
 
 EMBEDDING_MODEL_CANDIDATES = [
-    "models/text-embedding-005",
+    "models/gemini-embedding-2",
     "models/gemini-embedding-001",
     "models/embedding-001",
-    "gemini-embedding-004",
 ]
 
 

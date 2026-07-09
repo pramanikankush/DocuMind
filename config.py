@@ -16,7 +16,7 @@ class AppConfig:
 
     google_api_key: str
     gemini_model: str = "gemini-2.5-flash"
-    embedding_model: str = "models/text-embedding-005"
+    embedding_model: str = "models/gemini-embedding-001"
     embedding_dimension: int = 768
 
     chunk_size: int = 800
@@ -49,7 +49,7 @@ class AppConfig:
             google_api_key=api_key,
             gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
             embedding_model=os.getenv(
-                "EMBEDDING_MODEL", "models/text-embedding-005"
+                "EMBEDDING_MODEL", "models/gemini-embedding-001"
             ),
             embedding_dimension=int(os.getenv("EMBEDDING_DIMENSION", "768")),
             chunk_size=int(os.getenv("CHUNK_SIZE", "800")),
